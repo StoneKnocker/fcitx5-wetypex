@@ -139,6 +139,10 @@ extern "C" int shim_sigprocmask(int how, const uint32_t *mask,
   return change_signal_mask(how, mask, previous, false);
 }
 
+extern "C" int shim_pthread_main_np() {
+  return syscall(SYS_gettid) == getpid() ? 1 : 0;
+}
+
 extern "C" int shim_pthread_sigmask(int how, const uint32_t *mask,
                                     uint32_t *previous) {
   return change_signal_mask(how, mask, previous, true);
@@ -3229,6 +3233,7 @@ static void *resolve(const std::string &name) {
        (void *)shim_pthread_attr_setdetachstate},
       {"_pthread_attr_setstacksize", (void *)shim_pthread_attr_setstacksize},
       {"_pthread_create", (void *)shim_pthread_create},
+      {"_pthread_main_np", (void *)shim_pthread_main_np},
       {"_pthread_once", (void *)shim_pthread_once},
       {"_dispatch_once_f", (void *)shim_dispatch_once},
       {"_read", (void *)shim_read},
