@@ -2026,16 +2026,6 @@ extern "C" int shim_sysctlbyname(const char *name, void *old_value,
                       static_cast<uint64_t>(sysconf(_SC_PAGESIZE));
     return sysctl_copy(&memory, sizeof(memory), old_value, old_size);
   }
-  if (!strcmp(name, "hw.packages")) {
-    int packages = 1;
-    return sysctl_copy(&packages, sizeof(packages), old_value, old_size);
-  }
-  if (!strcmp(name, "hw.cacheconfig")) {
-    // Eight levels of "threads sharing this cache"; cpuinfo only reads
-    // indices 1-4 and falls back to 1 when an entry is zero.
-    uint64_t cacheconfig[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-    return sysctl_copy(cacheconfig, sizeof(cacheconfig), old_value, old_size);
-  }
   const char *text = nullptr;
   if (!strcmp(name, "hw.model")) {
     text = getenv("WETYPE_DEVICE_MODEL");
